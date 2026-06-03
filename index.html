@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUS操作管理部 vs GEU中转规划部 · 组织架构对比分析报告</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --primary: #1a3a5c;
+    --accent: #e8913a;
+    --accent2: #2e86de;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --text-light: #7f8c8d;
+    --border: #e0e6ed;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    background: linear-gradient(135deg, #1a3a5c 0%, #2e86de 60%, #45aaf2 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 60px 50px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40%;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: rgba(232,145,58,0.9);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .cover h1 {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .cover .subtitle {
+    font-size: 16px;
+    opacity: 0.85;
+    font-weight: 300;
+    max-width: 600px;
+  }
+  .cover .meta {
+    margin-top: 28px;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  /* ── Section ── */
+  .section {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-num {
+    background: var(--primary);
+    color: #fff;
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* ── Compare Cards ── */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: stretch;
+    margin-bottom: 24px;
+  }
+  .dept-card {
+    border-radius: 14px;
+    padding: 28px;
+    position: relative;
+  }
+  .dept-card.gus {
+    background: linear-gradient(135deg, #eef6ff, #d6ecff);
+    border: 2px solid #2e86de;
+  }
+  .dept-card.geu {
+    background: linear-gradient(135deg, #fff5ee, #ffe8d6);
+    border: 2px solid #e8913a;
+  }
+  .dept-card .dept-label {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .dept-card.gus .dept-label { color: #2e86de; }
+  .dept-card.geu .dept-label { color: #e8913a; }
+  .dept-card .dept-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 18px;
+  }
+  .dept-card .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-item {
+    background: rgba(255,255,255,0.7);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .stat-item .stat-val {
+    font-size: 24px;
+    font-weight: 900;
+  }
+  .dept-card.gus .stat-val { color: #2e86de; }
+  .dept-card.geu .stat-val { color: #e8913a; }
+  .stat-item .stat-label {
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  .vs-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vs-badge {
+    background: var(--primary);
+    color: #fff;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* ── Duty Table ── */
+  .duty-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 20px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .duty-table thead th {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+  }
+  .duty-table tbody td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: top;
+    line-height: 1.7;
+  }
+  .duty-table tbody tr:last-child td { border-bottom: none; }
+  .duty-table tbody tr:nth-child(even) { background: #f8fafc; }
+  .duty-table .dim-label {
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+    width: 120px;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 2px 4px 2px 0;
+  }
+  .tag-blue { background: #e8f4fd; color: #2e86de; }
+  .tag-orange { background: #fff0e0; color: #e8913a; }
+  .tag-green { background: #e8f8f0; color: #27ae60; }
+  .tag-red { background: #fde8e8; color: #e74c3c; }
+
+  /* ── Sub-team Cards ── */
+  .team-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .team-card {
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    transition: transform 0.2s;
+  }
+  .team-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .team-card.gus-card { border-left: 4px solid #2e86de; }
+  .team-card.geu-card { border-left: 4px solid #e8913a; }
+  .team-card .team-name {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .team-card.gus-card .team-name { color: #2e86de; }
+  .team-card.geu-card .team-name { color: #e8913a; }
+  .team-card .team-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.7;
+  }
+  .team-card .team-hc {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .hc-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: #eee;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .hc-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+  .gus-card .hc-bar-fill { background: linear-gradient(90deg, #2e86de, #45aaf2); }
+  .geu-card .hc-bar-fill { background: linear-gradient(90deg, #e8913a, #f7b267); }
+
+  /* ── Insight Box ── */
+  .insight-box {
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin: 20px 0;
+  }
+  .insight-box.red {
+    background: #fff5f5;
+    border-left: 4px solid var(--danger);
+  }
+  .insight-box.blue {
+    background: #f0f7ff;
+    border-left: 4px solid var(--accent2);
+  }
+  .insight-box.green {
+    background: #f0faf4;
+    border-left: 4px solid var(--success);
+  }
+  .insight-box .insight-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .insight-box.red .insight-title { color: var(--danger); }
+  .insight-box.blue .insight-title { color: var(--accent2); }
+  .insight-box.green .insight-title { color: var(--success); }
+  .insight-box ul {
+    padding-left: 20px;
+    margin: 0;
+  }
+  .insight-box li {
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 4px;
+  }
+
+  /* ── Deployment Comparison ── */
+  .deploy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .deploy-card {
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+  }
+  .deploy-card.good {
+    background: linear-gradient(135deg, #e8f8f0, #d4efdf);
+    border: 2px solid var(--success);
+  }
+  .deploy-card.bad {
+    background: linear-gradient(135deg, #fde8e8, #f5c6c6);
+    border: 2px solid var(--danger);
+  }
+  .deploy-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+  .deploy-card .deploy-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .deploy-card.good .deploy-title { color: var(--success); }
+  .deploy-card.bad .deploy-title { color: var(--danger); }
+  .deploy-card .deploy-detail {
+    font-size: 14px;
+    color: var(--text);
+    text-align: left;
+    line-height: 1.8;
+  }
+
+  /* ── Root Cause Diagram ── */
+  .root-cause {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 24px 0;
+  }
+  .rc-level {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .rc-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 40px;
+    flex-shrink: 0;
+  }
+  .rc-connector .rc-line {
+    width: 2px;
+    flex: 1;
+    background: var(--border);
+  }
+  .rc-connector .rc-arrow {
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid var(--border);
+  }
+  .rc-box {
+    flex: 1;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 0;
+  }
+  .rc-box.l1 { background: #fde8e8; border: 1px solid var(--danger); }
+  .rc-box.l2 { background: #fff5ee; border: 1px solid var(--accent); }
+  .rc-box.l3 { background: #fff9e6; border: 1px solid var(--warning); }
+  .rc-box.l4 { background: #f0f7ff; border: 1px solid var(--accent2); }
+  .rc-box .rc-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .rc-box.l1 .rc-title { color: var(--danger); }
+  .rc-box.l2 .rc-title { color: var(--accent); }
+  .rc-box.l3 .rc-title { color: var(--warning); }
+  .rc-box.l4 .rc-title { color: var(--accent2); }
+  .rc-box .rc-text {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── Recommendation Cards ── */
+  .rec-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .rec-card {
+    display: flex;
+    gap: 18px;
+    border-radius: 14px;
+    padding: 22px 26px;
+    border: 1px solid var(--border);
+    background: #fff;
+    transition: all 0.2s;
+  }
+  .rec-card:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--accent2);
+  }
+  .rec-num {
+    background: var(--accent2);
+    color: #fff;
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .rec-card .rec-title {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 6px;
+    color: var(--primary);
+  }
+  .rec-card .rec-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.8;
+  }
+  .rec-card .rec-tag {
+    margin-top: 8px;
+  }
+  .priority-high { background: #fde8e8; color: var(--danger); padding: 2px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .priority-mid { background: #fff5ee; color: var(--accent); padding: 2px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .priority-low { background: #e8f8f0; color: var(--success); padding: 2px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+
+  /* ── Summary Banner ── */
+  .summary-banner {
+    background: linear-gradient(135deg, #1a3a5c, #2e86de);
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-top: 8px;
+  }
+  .summary-banner h3 {
+    font-size: 18px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .summary-item {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .summary-item .si-title {
+    font-size: 13px;
+    opacity: 0.8;
+    margin-bottom: 8px;
+  }
+  .summary-item .si-text {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── Additional Advice ── */
+  .advice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .advice-item {
+    border-radius: 12px;
+    padding: 20px 22px;
+    border: 1px dashed var(--accent2);
+    background: #f8fbff;
+  }
+  .advice-item .advice-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+  .advice-item .advice-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 32px 0 16px;
+    font-size: 12px;
+    color: var(--text-light);
+  }
+
+  @media (max-width: 768px) {
+    .compare-row { grid-template-columns: 1fr; }
+    .vs-col { display: none; }
+    .team-cards { grid-template-columns: 1fr; }
+    .deploy-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .advice-grid { grid-template-columns: 1fr; }
+    .cover { padding: 36px 24px; }
+    .cover h1 { font-size: 24px; }
+    .section { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══ Cover ═══ -->
+  <div class="cover">
+    <div class="badge">ORGANIZATION ANALYSIS</div>
+    <h1>GUS 操作管理部 vs GEU 中转规划部<br>组织架构与效能对比分析报告</h1>
+    <div class="subtitle">基于两部门拆分一年后的职责编制对比，聚焦组织效能差距根因诊断与管理改进建议</div>
+    <div class="meta">分析日期：2026年5月27日 &nbsp;|&nbsp; 分析框架：组织设计 · 精益管理 · 跨境运营</div>
+  </div>
+
+  <!-- ═══ Section 1: 部门总览对比 ═══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">部门总览对比</div>
+    </div>
+
+    <div class="compare-row">
+      <div class="dept-card gus">
+        <div class="dept-label">GUS 操作管理部</div>
+        <div class="dept-sub">服务美洲区 · 拆分后高绩效</div>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-val">50</div>
+            <div class="stat-label">总编制</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">4</div>
+            <div class="stat-label">下级小组</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">29</div>
+            <div class="stat-label">海外常驻</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">2</div>
+            <div class="stat-label">外派人员</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vs-col"><div class="vs-badge">VS</div></div>
+
+      <div class="dept-card geu">
+        <div class="dept-label">GEU 中转规划部</div>
+        <div class="dept-sub">服务欧洲区 · 拆分后低效能</div>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-val">18</div>
+            <div class="stat-label">总编制</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">3</div>
+            <div class="stat-label">下级小组</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">2</div>
+            <div class="stat-label">海外常驻</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">0</div>
+            <div class="stat-label">外派人员</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-box red">
+      <div class="insight-title">&#9888; 编制规模差异悬殊</div>
+      <ul>
+        <li>GUS 总编制 50 人，GEU 仅 18 人，GUS 规模是 GEU 的 <strong>2.8 倍</strong></li>
+        <li>GUS 海外常驻 29 人（占比 58%），GEU 海外常驻仅 2 人（占比 11%），<strong>现场触达能力差距巨大</strong></li>
+        <li>GUS 有 2 名外派人员覆盖实施运营组，GEU 无任何外派，管理层与一线严重脱节</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══ Section 2: 职责详细比对 ═══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">部门职责详细比对</div>
+    </div>
+
+    <table class="duty-table">
+      <thead>
+        <tr>
+          <th style="width:120px;">对比维度</th>
+          <th>GUS 操作管理部</th>
+          <th>GEU 中转规划部</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dim-label">核心定位</td>
+          <td>仓库运营管理与战略规划，构建高效、安全、合规、成本优化的整体运营格局</td>
+          <td>转运中心流程设计规划、设备方案输出、运输运营管理</td>
+        </tr>
+        <tr>
+          <td class="dim-label">运营管理</td>
+          <td>
+            <span class="tag tag-green">仓库运营管理</span>
+            <span class="tag tag-green">战略规划</span>
+            <span class="tag tag-green">产能与质量提升</span>
+            <span class="tag tag-green">降本增效</span>
+            <br>全链条运营管控，直接承接业务目标
+          </td>
+          <td>
+            <span class="tag tag-blue">流程设计规划</span>
+            <span class="tag tag-blue">改善优化</span>
+            <span class="tag tag-blue">人效成本分析</span>
+            <br>偏规划与设计，运营执行深度不足
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-label">精益改善</td>
+          <td>
+            <span class="tag tag-green">流程标准化</span>
+            <span class="tag tag-green">人效提升</span>
+            <span class="tag tag-green">降本增效</span>
+            <br>配有专职精益改善组（7人），聚焦现场持续改善
+          </td>
+          <td>
+            <span class="tag tag-blue">标准化落地</span>
+            <span class="tag tag-blue">培训能力提升</span>
+            <span class="tag tag-blue">现场管理提升</span>
+            <br>精益改善组（8人），覆盖面广但落地难度高
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-label">设备/场地</td>
+          <td>
+            <span class="tag tag-green">设备全生命周期管理</span>
+            <span class="tag tag-green">场地规划</span>
+            <span class="tag tag-green">基础设施保障</span>
+            <br>设备规划组 13 人，从规划到运营全链条覆盖
+          </td>
+          <td>
+            <span class="tag tag-blue">设备选型方案</span>
+            <span class="tag tag-blue">设备实施管理</span>
+            <span class="tag tag-blue">维保体系搭建</span>
+            <br>设备运营组 6 人，偏技术方案输出，运营保障较弱
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-label">合规/安全</td>
+          <td>
+            <span class="tag tag-green">安全合规</span>
+            <span class="tag tag-green">稽查落地</span>
+            <span class="tag tag-green">仓储租赁管理</span>
+            <span class="tag tag-green">外部关系维护</span>
+            <br>实施运营组（22人）+ 仓库租赁组（7人），深度嵌入当地合规环境
+          </td>
+          <td>
+            <span class="tag tag-blue">运输操作规范</span>
+            <span class="tag tag-blue">承运商管理</span>
+            <span class="tag tag-blue">KPI考核</span>
+            <br>运输管理组（3人），偏合同与流程，缺乏现场合规深度
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-label">独有职能</td>
+          <td>
+            <span class="tag tag-green">实施运营</span> — 大规模现场团队，确保方案落地<br>
+            <span class="tag tag-green">仓库租赁</span> — 资产管理、合规、外部关系
+          </td>
+          <td>
+            <span class="tag tag-blue">运输管理</span> — 承运商资源开发、运输成本管控<br>
+            <span class="tag tag-blue">基建支持</span> — 场地装修、水电等基建项目
+          </td>
+        </tr>
+        <tr>
+          <td class="dim-label">职责特征</td>
+          <td>
+            <strong style="color:#27ae60;">运营导向 · 现场落地 · 闭环管理</strong><br>
+            职责从战略规划到一线执行全覆盖，形成"规划→实施→稽查→改善"完整闭环
+          </td>
+          <td>
+            <strong style="color:#e8913a;">规划导向 · 方案输出 · 链条断裂</strong><br>
+            职责偏前端规划与设计，缺乏实施运营和现场管控，方案落地依赖外部团队
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="insight-box blue">
+      <div class="insight-title">&#128200; 核心差异诊断</div>
+      <ul>
+        <li><strong>GUS 的关键优势在于"闭环"：</strong>从规划到实施到稽查全部内化，部门内部即可完成"设计→落地→验证→改善"的完整PDCA循环</li>
+        <li><strong>GEU 的致命缺陷在于"断裂"：</strong>仅覆盖规划和方案输出环节，实施运营和现场管控缺失，形成"方案满天飞、落地无人管"的局面</li>
+        <li><strong>GEU 缺少实施运营职能：</strong>GUS 有22人的实施运营组常驻海外直接管理现场，这是GEU最大的组织能力空白</li>
+        <li><strong>GEU 缺少仓库租赁职能：</strong>GUS有7人的租赁团队处理属地化合规与外部关系，GEU 在这方面的属地化能力完全缺失</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══ Section 3: 下级小组编制对比 ═══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">下级小组编制对比</div>
+    </div>
+
+    <div class="team-cards">
+      <!-- GUS teams -->
+      <div class="team-card gus-card">
+        <div class="team-name">&#9679; 设备规划组</div>
+        <div class="team-desc">场地与设备的全生命周期管理，保障基础设施高效可靠</div>
+        <div class="team-hc">编制 13 人 ｜ 国内 13 / 海外 0</div>
+        <div class="hc-bar"><div class="hc-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="team-card geu-card">
+        <div class="team-name">&#9679; 设备运营组</div>
+        <div class="team-desc">设备选型、方案输出及实施管理，设备异常跟进与维保体系搭建</div>
+        <div class="team-hc">编制 6 人 ｜ 国内 5 / 海外 1</div>
+        <div class="hc-bar"><div class="hc-bar-fill" style="width:46%"></div></div>
+      </div>
+
+      <div class="team-card gus-card">
+        <div class="team-name">&#9679; 精益改善组</div>
+        <div class="team-desc">推动作业流程标准化、人效提升与降本增效</div>
+        <div class="team-hc">编制 7 人 ｜ 国内 7 / 海外 0</div>
+        <div class="hc-bar"><div class="hc-bar-fill" style="width:54%"></div></div>
+      </div>
+      <div class="team-card geu-card">
+        <div class="team-name">&#9679; 精益改善组</div>
+        <div class="team-desc">落地标准化、培训及能力提升，现场管理提升</div>
+        <div class="team-hc">编制 8 人 ｜ 国内 7 / 海外 1</div>
+        <div class="hc-bar"><div class="hc-bar-fill" style="width:62%"></div></div>
+      </div>
+
+      <div class="team-card gus-card">
+        <div class="team-name">&#9679; 实施运营组</div>
+        <div class="team-desc">确保所有活动符合安全合规标准并落地稽查（GEU无对应职能）</div>
+        <div class="team-hc">编制 22 人 ｜ 国内 0 / 海外 22 ｜ 外派 2 人</div>
+        <div class="hc-bar"><div class="hc-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="team-card geu-card" style="border-left: 4px dashed #ccc; opacity:0.5;">
+        <div class="team-name" style="color:#999;">&#9744; 实施运营组（缺失）</div>
+        <div class="team-desc">GEU中转规划部未设置实施运营职能，现场管控能力严重缺失</div>
+        <div class="team-hc">— 无对应编制 —</div>
+      </div>
+
+      <div class="team-card gus-card">
+        <div class="team-name">&#9679; 仓库租赁组</div>
+        <div class="team-desc">仓储资产租赁管理、合规与外部关系（GEU无对应职能）</div>
+        <div class="team-hc">编制 7 人 ｜ 国内 0 / 海外 7</div>
+        <div class="hc-bar"><div class="hc-bar-fill" style="width:54%"></div></div>
+      </div>
+      <div class="team-card geu-card">
+        <div class="team-name">&#9679; 运输管理组</div>
+        <div class="team-desc">承运商资源开发、合同谈判、KPI考核与运输成本管控</div>
+        <div class="team-hc">编制 3 人 ｜ 国内 3 / 海外 0</div>
+        <div class="hc-bar"><div class="hc-bar-fill" style="width:23%"></div></div>
+      </div>
+    </div>
+
+    <div class="insight-box red">
+      <div class="insight-title">&#9888; 组织能力缺口分析</div>
+      <ul>
+        <li><strong>GEU 缺少"实施运营组"</strong>（GUS 22人）：这是最大的组织能力空白。没有现场团队，所有方案只能停留在PPT层面</li>
+        <li><strong>GEU 缺少"仓库租赁组"</strong>（GUS 7人）：欧洲区属地化合规（如法国劳动法、荷兰环保法规）高度依赖本地租赁团队</li>
+        <li><strong>GEU 运输管理组全员国内 base</strong>（3人）：管理欧洲承运商却不在欧洲，合同谈判和现场稽查无法有效开展</li>
+        <li><strong>GEU 各小组海外占比极低</strong>：仅2人常驻海外，远低于 GUS 的58%海外率</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══ Section 4: 外派 & Base 地点影响分析 ═══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">外派 & Base 地点对绩效的影响分析</div>
+    </div>
+
+    <div class="deploy-grid">
+      <div class="deploy-card good">
+        <div class="deploy-icon">&#9989;</div>
+        <div class="deploy-title">GUS 操作管理部 — 负责人外派</div>
+        <div class="deploy-detail">
+          <strong>部门负责人：</strong>Base 海外（外派）<br>
+          <strong>实施运营组：</strong>22 人全员海外常驻，另配 2 名外派管理人员<br>
+          <strong>仓库租赁组：</strong>7 人全员海外常驻<br>
+          <br>
+          &#10004; 管理层直接感受业务一线温度，决策响应快<br>
+          &#10004; 与本地运营团队零时差沟通，问题当天解决<br>
+          &#10004; 现场稽查和改善验证可即时执行<br>
+          &#10004; 属地合规和外联事务有人实时跟进<br>
+          &#10004; 团队文化：以身作则，"我在一线"的战斗氛围
+        </div>
+      </div>
+      <div class="deploy-card bad">
+        <div class="deploy-icon">&#10060;</div>
+        <div class="deploy-title">GEU 中转规划部 — 负责人未外派</div>
+        <div class="deploy-detail">
+          <strong>部门负责人：</strong>Base 国内（未外派）<br>
+          <strong>精益改善组：</strong>8 人中仅 1 人海外<br>
+          <strong>设备运营组：</strong>6 人中仅 1 人海外<br>
+          <strong>运输管理组：</strong>3 人全员国内<br>
+          <br>
+          &#10008; 管理层对欧洲业务缺乏现场体感，决策脱离实际<br>
+          &#10008; 6-7小时时差导致沟通延迟，紧急问题响应滞后<br>
+          &#10008; 方案输出后无人跟进落地，形成"空中楼阁"<br>
+          &#10008; 欧洲属地合规事务缺乏现场支撑<br>
+          &#10008; 团队文化："远程指挥"，缺乏战斗凝聚力
+        </div>
+      </div>
+    </div>
+
+    <!-- Root Cause Fishbone -->
+    <div style="margin-top:32px;">
+      <h3 style="font-size:17px; font-weight:700; color:var(--primary); margin-bottom:16px;">&#128301; GEU 中转规划部效能低下的根因链</h3>
+      <div class="root-cause">
+        <div class="rc-box l1">
+          <div class="rc-title">&#9888; 表层现象：关键事件上未展现专业能力与贡献力</div>
+          <div class="rc-text">业务线反馈"支撑不力"、方案落地率低、对紧急事件响应迟缓，获得评价远低于 GUS 操作管理部</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <div style="width:40px;display:flex;flex-direction:column;align-items:center;">
+            <div style="width:2px;height:20px;background:var(--border);"></div>
+            <div style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid var(--border);"></div>
+          </div>
+          <div style="flex:1;"></div>
+        </div>
+        <div class="rc-box l2">
+          <div class="rc-title">&#128260; 直接原因：方案无法有效落地，脱离业务一线</div>
+          <div class="rc-text">仅有"规划"职能而无"实施运营"职能 → 方案停留在纸面 → 现场问题无人闭环解决 → 业务线满意度持续下降</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <div style="width:40px;display:flex;flex-direction:column;align-items:center;">
+            <div style="width:2px;height:20px;background:var(--border);"></div>
+            <div style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid var(--border);"></div>
+          </div>
+          <div style="flex:1;"></div>
+        </div>
+        <div class="rc-box l3">
+          <div class="rc-title">&#128269; 根本原因：负责人 Base 国内 + 海外团队极度薄弱</div>
+          <div class="rc-text">负责人未外派 → 缺乏现场体感、决策滞后 → 18人中仅2人海外（11%）→ 时差+远程导致信息失真 → 管理颗粒度粗糙 → 无法构建"设计-落地-验证"闭环</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <div style="width:40px;display:flex;flex-direction:column;align-items:center;">
+            <div style="width:2px;height:20px;background:var(--border);"></div>
+            <div style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid var(--border);"></div>
+          </div>
+          <div style="flex:1;"></div>
+        </div>
+        <div class="rc-box l4">
+          <div class="rc-title">&#127919; 系统原因：拆分时组织设计不均衡</div>
+          <div class="rc-text">拆分时未充分考虑欧洲区属地化运营的实际需求，GEU 获得的编制和职能配置不足；外派政策执行不到位，GUS 负责人外派而 GEU 没有，造成两个区域在"现场力"上形成根本差距</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Section 5: 管理建议 ═══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">管理改进建议</div>
+    </div>
+
+    <div class="rec-cards">
+      <div class="rec-card">
+        <div class="rec-num">1</div>
+        <div>
+          <div class="rec-title">立即启动 GEU 中转规划部负责人外派</div>
+          <div class="rec-text">
+            <strong>动作：</strong>在 30 天内安排 GEU 中转规划部负责人（或指定资深管理者）外派至欧洲核心仓所在地（建议法国或荷兰），外派周期不少于 6 个月。<br>
+            <strong>目标：</strong>补足管理层现场体感，建立与欧洲本地运营团队的直接沟通通道，提升决策质量和响应速度。<br>
+            <strong>参考：</strong>GUS 操作管理部负责人外派后，部门获得"快速支撑业务发展"的高评价，这一做法已被验证有效。
+          </div>
+          <div class="rec-tag"><span class="priority-high">&#128308; 最高优先级 · 立即执行</span></div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">2</div>
+        <div>
+          <div class="rec-title">增设"实施运营组"，补齐组织能力闭环</div>
+          <div class="rec-text">
+            <strong>动作：</strong>在 GEU 中转规划部下增设"实施运营组"，初期建议编制 8-12 人，优先配置在法国、荷兰等核心国家。<br>
+            <strong>职能定位：</strong>参照 GUS 实施运营组，负责欧洲区转运中心的现场运营管控、安全合规落地、稽查执行。<br>
+            <strong>编制来源：</strong>可从现有精益改善组和设备运营组各抽调 2-3 人转型，剩余编制通过海外本地招聘补充。<br>
+            <strong>关键：</strong>这是从"规划型部门"转型为"运营型部门"的核心一步。
+          </div>
+          <div class="rec-tag"><span class="priority-high">&#128308; 最高优先级 · 60天内完成</span></div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">3</div>
+        <div>
+          <div class="rec-title">增设属地化职能：仓库租赁 & 合规管理</div>
+          <div class="rec-text">
+            <strong>动作：</strong>增设仓库租赁/资产管理职能（编制 3-5 人），Base 设在欧洲，负责欧洲区仓储资产的租赁谈判、合规管理及属地外联。<br>
+            <strong>必要性：</strong>欧洲各国法规差异大（法国劳动法、荷兰环保法规、意大利建筑规范），需要属地化专业团队处理。<br>
+            <strong>参考：</strong>GUS 仓库租赁组 7 人常驻海外，有效支撑了美洲区的属地化运营。
+          </div>
+          <div class="rec-tag"><span class="priority-mid">&#128992; 中优先级 · 90天内完成</span></div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">4</div>
+        <div>
+          <div class="rec-title">提升海外编制占比至 40% 以上</div>
+          <div class="rec-text">
+            <strong>现状：</strong>GEU 海外常驻仅 2 人（11%），GUS 为 29 人（58%）。<br>
+            <strong>目标：</strong>6个月内将 GEU 海外编制占比提升至 40%，12个月内提升至 50%。<br>
+            <strong>具体措施：</strong>运输管理组至少外派 1 人至欧洲；精益改善组和设备运营组各增派 2-3 人常驻海外；新增实施运营组和租赁组均 Base 海外。
+          </div>
+          <div class="rec-tag"><span class="priority-mid">&#128992; 中优先级 · 持续推进</span></div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">5</div>
+        <div>
+          <div class="rec-title">建立"双周现场评审"机制</div>
+          <div class="rec-text">
+            <strong>动作：</strong>GEU 负责人外派后，建立双周一次的"现场运营评审"机制。<br>
+            <strong>内容：</strong>核心转运中心 KPI 巡检（时效、成本、人效、安全）；方案落地进度追踪；跨部门问题升级与协调。<br>
+            <strong>对标：</strong>GUS 的高评价很大程度上来源于管理层对一线的深度参与和快速响应，这一机制是关键载体。
+          </div>
+          <div class="rec-tag"><span class="priority-mid">&#128992; 中优先级 · 与外派同步启动</span></div>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <div class="rec-num">6</div>
+        <div>
+          <div class="rec-title">重新评估部门命名与定位</div>
+          <div class="rec-text">
+            <strong>建议：</strong>将"中转规划部"更名为"操作管理部"（与 GUS 对齐），从名称上强化"运营管理"而非"规划"的定位。<br>
+            <strong>理由：</strong>当前命名"中转规划部"天然地将部门定位局限在"规划"层面，与业务期望的"运营支撑"存在认知偏差。更名不仅是符号变化，更是组织定位的战略调整信号。
+          </div>
+          <div class="rec-tag"><span class="priority-low">&#128994; 低优先级 · 配合组织调整</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Section 6: 补充建议 ═══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">+</div>
+      <div class="section-title">补充建议</div>
+    </div>
+
+    <div class="advice-grid">
+      <div class="advice-item">
+        <div class="advice-title">&#128218; 建立"外派 = 晋升必要条件"机制</div>
+        <div class="advice-text">
+          建议将"海外派驻经验"纳入中高层管理者的晋升考核硬性条件。GUS负责人外派后的高绩效已经证明了外派的价值。通过制度固化，避免未来再次出现"应该外派但未外派"的执行偏差。
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-title">&#127759; 欧洲区本地化招聘加速</div>
+        <div class="advice-text">
+          欧洲区各国语言、法规、文化差异大，单纯依赖国内派驻成本高且适应性有限。建议在法国、荷兰、意大利核心仓所在地启动本地招聘，优先招聘有仓储/物流运营经验的本地人员，由外派管理者带领和管理。
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-title">&#128202; GEU 部门绩效指标重构</div>
+        <div class="advice-text">
+          当前 GEU 的低评价可能部分与绩效指标设置不当有关（如过度考核"方案输出数量"而非"业务实际改善效果"）。建议参照 GUS 的绩效考核方式，将"现场运营KPI达成率"、"方案落地率"、"业务线满意度"等作为核心指标。
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-title">&#129309; GUS-GEU 经验复制机制</div>
+        <div class="advice-text">
+          建立 GUS 操作管理部对 GEU 中转规划部的"传帮带"机制。GUS 的高绩效团队可以输出方法论、工具模板和管理经验。建议每季度安排一次跨区域复盘会议，让 GUS 分享成功实践，GEU 对标学习。避免两个同源部门各自为战。
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-title">&#128336; 欧洲区编制预算追加</div>
+        <div class="advice-text">
+          当前 GEU 18人的编制支撑整个欧洲区的中转运营管理，明显不足。按照 GUS 的编制密度（50人服务美洲区）等比例测算，GEU 至少需要 30-35 人编制才能形成基本的运营支撑能力。建议向管理层提交编制追加申请，并附上本报告的分析数据作为依据。
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-title">&#128640; 设立 90 天"快速改善冲刺"</div>
+        <div class="advice-text">
+          在 GEU 内部设立 90 天的快速改善冲刺计划，聚焦 2-3 个核心转运中心的关键痛点，由外派负责人亲自带队攻坚。通过短周期、高强度的改善行动快速积累成果和信心，同时验证新的组织模式是否有效，为后续全面推进提供数据支撑。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Summary Banner ═══ -->
+  <div class="summary-banner">
+    <h3>&#128203; 核心结论</h3>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="si-title">&#128300; 差距根因</div>
+        <div class="si-text">GEU 低效的根本原因不是个人能力问题，而是<strong>组织设计缺陷 + 外派执行不到位</strong>的双重结果。缺少实施运营职能和海外现场团队，导致"规划能力无法转化为业务价值"。</div>
+      </div>
+      <div class="summary-item">
+        <div class="si-title">&#127919; 改革方向</div>
+        <div class="si-text">从"远程规划部门"转型为"现场运营部门"，核心三步：<strong>负责人外派 → 增设实施运营组 → 提升海外编制占比</strong>。参照 GUS 已被验证的模式，复制而非重新发明。</div>
+      </div>
+      <div class="summary-item">
+        <div class="si-title">&#9201; 预期效果</div>
+        <div class="si-text">6个月内实现管理层现场触达、方案落地率显著提升；12个月内欧洲区运营KPI和业务线满意度达到与美洲区相当水平，消除拆分后形成的区域管理落差。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    本报告基于 GUS 操作管理部（0526）及 GEU 中转规划部（0527）职责编制数据生成 &nbsp;|&nbsp; 分析日期：2026.05.27
+  </div>
+
+</div>
+
+</body>
+</html>
